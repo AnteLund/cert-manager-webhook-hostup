@@ -1,0 +1,3 @@
+/bin/
+/_out/
+testdata/hostup/*.secret.yaml

@@ -1,0 +1,59 @@
+# API group of the solver. Issuers reference it as dns01.webhook.groupName. Keep the
+# default unless two installations must coexist in one cluster.
+groupName: acme.hostup.riling.se
+
+certManager:
+  namespace: cert-manager
+  serviceAccountName: cert-manager
+
+# Secrets holding Hostup API keys. The solver reads apiKeySecretRef from the Issuer's
+# namespace, or from cert-manager's cluster resource namespace for a ClusterIssuer.
+# Grant read access in each namespace that holds one. An empty resourceNames list
+# allows every Secret in those namespaces.
+secretAccess:
+  namespaces: [cert-manager]
+  resourceNames: []
+
+image:
+  repository: ghcr.io/antelund/cert-manager-webhook-hostup
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+replicaCount: 1
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 443
+
+# Verbosity of the webhook's logs (klog level).
+logLevel: 2
+
+podAnnotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

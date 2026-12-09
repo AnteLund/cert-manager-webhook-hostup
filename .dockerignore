@@ -1,0 +1,6 @@
+.git
+bin
+_out
+testdata
+charts
+*.md
