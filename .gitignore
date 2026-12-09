@@ -1,0 +1,4 @@
+/bin/
+/_out/
+/_test/
+testdata/**/*secret*
