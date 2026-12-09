@@ -1,0 +1,6 @@
+{
+  "apiKeySecretRef": {
+    "name": "hostup-api-key",
+    "key": "api-key"
+  }
+}

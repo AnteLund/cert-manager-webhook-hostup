@@ -1,0 +1,54 @@
+# A private CA that signs the webhook's serving certificate. cert-manager injects it
+# into the APIService so the Kubernetes API server trusts the webhook.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ include "hostup.fullname" . }}-selfsign
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "hostup.labels" . | nindent 4 }}
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "hostup.ca" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "hostup.labels" . | nindent 4 }}
+spec:
+  secretName: {{ include "hostup.ca" . }}
+  duration: 43800h # 5y
+  issuerRef:
+    name: {{ include "hostup.fullname" . }}-selfsign
+  commonName: "ca.{{ include "hostup.fullname" . }}.cert-manager"
+  isCA: true
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ include "hostup.ca" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "hostup.labels" . | nindent 4 }}
+spec:
+  ca:
+    secretName: {{ include "hostup.ca" . }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "hostup.servingCertificate" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "hostup.labels" . | nindent 4 }}
+spec:
+  secretName: {{ include "hostup.servingCertificate" . }}
+  duration: 8760h # 1y
+  issuerRef:
+    name: {{ include "hostup.ca" . }}
+  dnsNames:
+    - {{ include "hostup.fullname" . }}
+    - {{ include "hostup.fullname" . }}.{{ .Release.Namespace }}
+    - {{ include "hostup.fullname" . }}.{{ .Release.Namespace }}.svc

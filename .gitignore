@@ -1,4 +1,3 @@
 /bin/
 /_out/
-/_test/
-testdata/**/*secret*
+testdata/hostup/*.secret.yaml
