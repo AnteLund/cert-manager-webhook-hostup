@@ -25,6 +25,9 @@ func TestConformance(t *testing.T) {
 		acmetest.SetManifestPath("testdata/hostup"),
 		acmetest.SetDNSServer(envOr("TEST_DNS_SERVER", "1.1.1.1:53")),
 		acmetest.SetUseAuthoritative(false),
+		// Also run the test that deleting one record keeps others at the same
+		// name, as when a wildcard and its apex are validated together.
+		acmetest.SetStrict(true),
 	)
 	fixture.RunConformance(t)
 }

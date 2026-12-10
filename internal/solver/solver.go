@@ -53,19 +53,21 @@ type ClientFactory func(apiKey, baseURL string) *hostup.Client
 
 // Solver is the Hostup DNS-01 solver.
 type Solver struct {
-	kube      kubernetes.Interface
+	kube kubernetes.Interface
+	// injected is true when New was given a client, which Initialize keeps.
+	injected  bool
 	newClient ClientFactory
 }
 
 var _ webhook.Solver = (*Solver)(nil)
 
 // New returns a solver. kube may be nil; Initialize then builds one from the
-// webhook's in-cluster config.
+// config it is given.
 func New(kube kubernetes.Interface, newClient ClientFactory) *Solver {
 	if newClient == nil {
 		newClient = defaultClient
 	}
-	return &Solver{kube: kube, newClient: newClient}
+	return &Solver{kube: kube, injected: kube != nil, newClient: newClient}
 }
 
 func defaultClient(apiKey, baseURL string) *hostup.Client {
@@ -79,9 +81,11 @@ func defaultClient(apiKey, baseURL string) *hostup.Client {
 // Name implements webhook.Solver.
 func (s *Solver) Name() string { return Name }
 
-// Initialize implements webhook.Solver.
+// Initialize implements webhook.Solver. It may be called again with another
+// API server (cert-manager's conformance suite does), so the client is rebuilt
+// each time.
 func (s *Solver) Initialize(kubeClientConfig *rest.Config, _ <-chan struct{}) error {
-	if s.kube != nil {
+	if s.injected {
 		return nil
 	}
 	cl, err := kubernetes.NewForConfig(kubeClientConfig)
