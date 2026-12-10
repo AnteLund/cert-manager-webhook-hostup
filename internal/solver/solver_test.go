@@ -9,6 +9,7 @@ import (
 	extapi "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	kubefake "k8s.io/client-go/kubernetes/fake"
+	"k8s.io/client-go/rest"
 
 	"github.com/AnteLund/cert-manager-webhook-hostup/internal/hostup/fake"
 )
@@ -155,5 +156,19 @@ func TestWrongAPIKeyIsReported(t *testing.T) {
 	err := New(kube, nil).Present(challenge(srv, "_acme-challenge.example.com.", "example.com.", "k", ""))
 	if err == nil || !strings.Contains(err.Error(), "HTTP 401 unauthorized") {
 		t.Fatalf("want 401, got %v", err)
+	}
+}
+
+func TestInitializeRebuildsClientForNewAPIServer(t *testing.T) {
+	s := New(nil, nil)
+	if err := s.Initialize(&rest.Config{Host: "https://first.example"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	first := s.kube
+	if err := s.Initialize(&rest.Config{Host: "https://second.example"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if s.kube == first {
+		t.Fatal("Initialize kept the client for the previous API server")
 	}
 }
